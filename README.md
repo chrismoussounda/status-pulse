@@ -7,7 +7,7 @@ StatusPulse checks them every few minutes, opens an incident and emails you
 when one goes down, and publishes a shareable status page in French or
 English.
 
-**Live demo:** [status-pulse-eta.vercel.app/en/status/demo](https://status-pulse-eta.vercel.app/en/status/demo)
+**Live demo:** [status.chrismoussounda.com/en/status/demo](https://status.chrismoussounda.com/en/status/demo)
 
 | Monitor detail                                         | Public status page                                      | Mobile                                                                                 |
 | ------------------------------------------------------ | ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
