@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+import { ArrowLeftIcon } from "lucide-react";
 
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -45,16 +46,26 @@ export default async function MonitorDetailPage({ params }: { params: Promise<{ 
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <Link href="/dashboard" className="text-sm text-muted-foreground hover:underline">
-          &larr; {t("backToDashboard")}
-        </Link>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">{monitor.name}</h1>
-          <p className="text-sm break-all text-muted-foreground">{monitor.url}</p>
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-2">
+          <Link
+            href="/dashboard"
+            aria-label={t("backToDashboard")}
+            title={t("backToDashboard")}
+            className={buttonVariants({
+              variant: "ghost",
+              size: "icon",
+              className: "-ml-2 shrink-0",
+            })}
+          >
+            <ArrowLeftIcon className="size-5" />
+          </Link>
+          <div className="min-w-0">
+            <h1 className="font-heading text-2xl font-semibold tracking-tight break-words">
+              {monitor.name}
+            </h1>
+            <p className="text-sm break-all text-muted-foreground">{monitor.url}</p>
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <Link
