@@ -22,7 +22,7 @@ export function AutoRefresh({ everyMs = 30_000 }: { everyMs?: number }) {
       }
     };
 
-    start();
+    if (!document.hidden) start();
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       clearInterval(timer);
