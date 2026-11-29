@@ -37,8 +37,7 @@ type MonitorFormProps = {
   defaultValues?: Partial<MonitorFormValues>;
   onSubmitAction: (values: MonitorFormValues) => Promise<MonitorActionResult>;
   mode: "create" | "edit";
-  // Without it, the form goes to the dashboard (create) or the monitor page (edit).
-  onSuccess?: (id: string) => void;
+  onSuccess: (id: string) => void;
 };
 
 const DEFAULT_VALUES: MonitorFormValues = {
@@ -83,12 +82,8 @@ export function MonitorForm({ defaultValues, onSubmitAction, mode, onSuccess }: 
         return;
       }
       toast.success(mode === "create" ? t("created") : t("saved"));
-      if (onSuccess) {
-        onSuccess(result.id);
-        router.refresh();
-      } else {
-        router.push(mode === "create" ? "/dashboard" : `/dashboard/monitors/${result.id}`);
-      }
+      onSuccess(result.id);
+      router.refresh();
     });
   }
 
