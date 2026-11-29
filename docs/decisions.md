@@ -13,6 +13,14 @@ workflow is now a manual trigger only. Cron timing still drifts by a few
 seconds, so a monitor counts as due 30s early; otherwise a 5-minute monitor
 would quietly slip to a 10-minute cadence.
 
+**Then a server of its own, with an in-process scheduler.** Waking the app every
+5 minutes also kept Neon's serverless database awake all day: about 6 compute
+hours a day for a database idle between checks, too much for a free plan. On one
+server (`deploy/compose.yaml`), the app runs `lib/scheduler.ts` every minute
+from `instrumentation.ts` when `RUN_SCHEDULER=true`, next to its own Postgres,
+so a 1-minute monitor is really checked every minute and no outside cron is
+needed. The cron route stays for Vercel deployments.
+
 **No job queue.** A stateless route hit by cron is enough at this scale. A
 queue (BullMQ/Redis) would be more infrastructure with no current benefit.
 

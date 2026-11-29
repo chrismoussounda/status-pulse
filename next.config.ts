@@ -9,8 +9,9 @@ const nextConfig: NextConfig = {
   // Which StatusPulse this is, shown in the landing footer.
   env: {
     APP_VERSION: version,
-    APP_COMMIT: (process.env.VERCEL_GIT_COMMIT_SHA ?? "").slice(0, 7),
+    APP_COMMIT: (process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.GIT_COMMIT ?? "").slice(0, 7),
   },
+  output: process.env.STANDALONE === "true" ? "standalone" : undefined,
   // File tracing misses the Prisma query engine.
   outputFileTracingIncludes: {
     "/**": ["./app/generated/prisma/*.node"],
