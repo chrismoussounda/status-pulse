@@ -131,7 +131,8 @@
     "deleted": "Sonde {name} supprimée.",
     "cancel": "Annuler",
     "actions": "Actions de la sonde",
-    "editTitle": "Modifier la sonde"
+    "editTitle": "Modifier la sonde",
+    "deleteFailed": "Impossible de supprimer la sonde. Réessayez."
   },
   "statusPage": {
     "notFoundTitle": "Page de statut introuvable",
