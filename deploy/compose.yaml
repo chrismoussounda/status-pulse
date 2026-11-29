@@ -1,6 +1,4 @@
-# StatusPulse on one server: Caddy (HTTPS), the app with its own scheduler, Postgres 18,
-# and a nightly database dump. Run from this folder: docker compose up -d --build
-# Every setting comes from .env (see .env.example). Setup and the move from Neon: docs/self-host.md.
+# Setup: docs/self-host.md. Settings: .env (see .env.example).
 
 name: statuspulse
 
@@ -23,20 +21,19 @@ services:
       timeout: 5s
       retries: 10
 
-  # Applies pending migrations, then exits; the app starts only once it succeeded.
   migrate:
-    build:
-      context: ..
-      target: build
+    image: ${STATUSPULSE_IMAGE:-ghcr.io/chrismoussounda/status-pulse}:${STATUSPULSE_VERSION:-latest}
     environment:
       DATABASE_URL: *database-url
       DIRECT_URL: *database-url
-    command: ["pnpm", "exec", "prisma", "migrate", "deploy"]
+    command: ["prisma", "migrate", "deploy", "--schema", "prisma/schema.prisma"]
     depends_on:
       postgres:
         condition: service_healthy
 
+  # Published by the release workflow; `docker compose build` builds it locally.
   app:
+    image: ${STATUSPULSE_IMAGE:-ghcr.io/chrismoussounda/status-pulse}:${STATUSPULSE_VERSION:-latest}
     build:
       context: ..
       target: runner
@@ -85,8 +82,6 @@ services:
     depends_on:
       - app
 
-  # A compressed dump every BACKUP_EVERY_SECONDS, kept BACKUP_KEEP_DAYS. Copy them off the
-  # server too (docs/self-host.md).
   backup:
     image: ${POSTGRES_IMAGE:-postgres:18}
     restart: unless-stopped

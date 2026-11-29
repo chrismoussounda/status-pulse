@@ -33,12 +33,16 @@ Any Linux machine with Docker and the Compose plugin. An Always Free Oracle A1 (
 
 ## 2. Configure and start
 
+The release workflow expects the repository in `~/status-pulse`, for a user in the `docker` group.
+
 ```sh
-git clone https://github.com/chrismoussounda/status-pulse.git && cd status-pulse/deploy
+git clone https://github.com/chrismoussounda/status-pulse.git ~/status-pulse && cd ~/status-pulse/deploy
 cp .env.example .env   # fill in DOMAIN, POSTGRES_PASSWORD, NEXTAUTH_SECRET; the rest has defaults
-GIT_COMMIT=$(git rev-parse --short HEAD) docker compose up -d --build
+docker compose up -d   # pulls the latest release image
 docker compose ps      # app "healthy", migrate "exited (0)"
 ```
+
+To run unreleased code instead, build the image here: `docker compose up -d --build`.
 
 Until the DNS points here, Caddy can't get a certificate; check the app from the server with
 `docker compose exec app node -e "fetch('http://127.0.0.1:3000/api/healthz').then(r=>r.text()).then(console.log)"`.
@@ -76,8 +80,21 @@ Cloudflare R2 or Oracle Object Storage. Restore one to test it:
 docker compose exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner' < backups/statuspulse-YYYY-MM-DD.dump
 ```
 
-## Updating
+## Releases
 
-```sh
-git pull && GIT_COMMIT=$(git rev-parse --short HEAD) docker compose up -d --build
-```
+Pushing a tag `vX.Y.Z` (the version in `package.json`) runs `.github/workflows/release.yml`:
+
+1. It builds the image on an arm64 runner and publishes `ghcr.io/chrismoussounda/status-pulse:X.Y.Z`
+   and `:latest`.
+2. Over SSH, it checks out the tag in `~/status-pulse` and runs
+   `STATUSPULSE_VERSION=X.Y.Z docker compose up -d --pull always --no-build`: `migrate` runs first,
+   and the new app starts only if it succeeded.
+3. It waits until `APP_URL/api/healthz` reports the new version, and fails the run otherwise.
+
+It needs the repository secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` (a key only for
+deploys) and `DEPLOY_KNOWN_HOSTS` (`ssh-keyscan <host>`), and the `APP_URL` variable. The first
+published package is private: make it public in its GitHub settings, or `docker login ghcr.io` on
+the server.
+
+**Rolling back:** on the server, `STATUSPULSE_VERSION=<older version> docker compose up -d`. A
+release whose migration changed the database may need its backup restored too.
