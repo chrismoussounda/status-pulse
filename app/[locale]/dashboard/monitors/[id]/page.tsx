@@ -131,7 +131,7 @@ export default async function MonitorDetailPage({ params }: { params: Promise<{ 
         {monitor.incidents.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("noIncidents")}</p>
         ) : (
-          <IncidentList incidents={monitor.incidents} locale={locale} />
+          <IncidentList incidents={monitor.incidents} locale={locale} ongoingLabel={t("ongoing")} />
         )}
       </HistorySection>
     </div>

@@ -1,5 +1,6 @@
 import type { Check, Incident } from "@/app/generated/prisma/client";
 import { formatTimestamp } from "@/lib/format-timestamp";
+import { Badge } from "@/components/ui/badge";
 import { MonitorStatusBadge } from "@/components/monitor-status-badge";
 
 type CheckItem = Pick<Check, "id" | "checkedAt" | "status" | "latencyMs" | "error">;
@@ -40,14 +41,26 @@ export function CheckList({
   );
 }
 
-export function IncidentList({ incidents, locale }: { incidents: IncidentItem[]; locale: string }) {
+export function IncidentList({
+  incidents,
+  locale,
+  ongoingLabel,
+}: {
+  incidents: IncidentItem[];
+  locale: string;
+  ongoingLabel: string;
+}) {
   return (
     <ul className={LIST}>
       {incidents.map((incident) => (
         <li key={incident.id} className="flex flex-col gap-1 px-4 py-2.5 text-sm">
-          <span className="font-medium">
+          <span className="flex flex-wrap items-center gap-2 font-medium">
             {formatTimestamp(incident.startedAt, locale)}
-            {incident.resolvedAt ? ` – ${formatTimestamp(incident.resolvedAt, locale)}` : ""}
+            {incident.resolvedAt ? (
+              ` – ${formatTimestamp(incident.resolvedAt, locale)}`
+            ) : (
+              <Badge variant="destructive">{ongoingLabel}</Badge>
+            )}
           </span>
           {incident.cause ? (
             <span className="break-words text-muted-foreground">{incident.cause}</span>

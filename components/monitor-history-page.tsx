@@ -47,7 +47,7 @@ export async function MonitorHistoryPage({
       ) : kind === "checks" ? (
         <CheckList checks={checks} locale={locale} showErrors />
       ) : (
-        <IncidentList incidents={incidents} locale={locale} />
+        <IncidentList incidents={incidents} locale={locale} ongoingLabel={t("ongoing")} />
       )}
       <Pager
         basePath={`${basePath}/${kind}`}

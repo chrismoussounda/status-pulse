@@ -132,7 +132,8 @@
     "cancel": "Cancel",
     "actions": "Monitor actions",
     "editTitle": "Edit monitor",
-    "deleteFailed": "The monitor could not be deleted. Try again."
+    "deleteFailed": "The monitor could not be deleted. Try again.",
+    "ongoing": "Ongoing"
   },
   "statusPage": {
     "notFoundTitle": "Status page not found",
