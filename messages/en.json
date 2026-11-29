@@ -108,7 +108,7 @@
     "noIncidents": "No incidents recorded.",
     "edit": "Edit",
     "delete": "Delete",
-    "deleteConfirm": "Delete this monitor? This can't be undone.",
+    "deleteConfirm": "Its checks and incidents are deleted too. This can't be undone.",
     "backToDashboard": "Back to dashboard",
     "uptime": "Uptime",
     "uptime24h": "Uptime (24h)",
@@ -125,7 +125,11 @@
     "backToMonitor": "Back to the monitor",
     "previous": "Previous",
     "next": "Next",
-    "pageOf": "Page {page} of {total}"
+    "pageOf": "Page {page} of {total}",
+    "deleteTitle": "Delete {name}?",
+    "deleting": "Deleting…",
+    "deleted": "{name} deleted.",
+    "cancel": "Cancel"
   },
   "statusPage": {
     "notFoundTitle": "Status page not found",

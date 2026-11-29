@@ -108,7 +108,7 @@
     "noIncidents": "Aucun incident enregistré.",
     "edit": "Modifier",
     "delete": "Supprimer",
-    "deleteConfirm": "Supprimer cette sonde ? Cette action est définitive.",
+    "deleteConfirm": "Ses vérifications et ses incidents seront aussi supprimés. Cette action est définitive.",
     "backToDashboard": "Retour au tableau de bord",
     "uptime": "Disponibilité",
     "uptime24h": "Disponibilité (24 h)",
@@ -125,7 +125,11 @@
     "backToMonitor": "Retour à la sonde",
     "previous": "Précédent",
     "next": "Suivant",
-    "pageOf": "Page {page} sur {total}"
+    "pageOf": "Page {page} sur {total}",
+    "deleteTitle": "Supprimer {name} ?",
+    "deleting": "Suppression…",
+    "deleted": "Sonde {name} supprimée.",
+    "cancel": "Annuler"
   },
   "statusPage": {
     "notFoundTitle": "Page de statut introuvable",

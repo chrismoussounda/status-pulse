@@ -109,7 +109,7 @@ export default async function MonitorDetailPage({ params }: { params: Promise<{ 
           >
             {t("edit")}
           </Link>
-          <MonitorDeleteButton id={monitor.id} />
+          <MonitorDeleteButton id={monitor.id} name={monitor.name} />
         </div>
       </div>
 
