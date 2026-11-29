@@ -3,7 +3,7 @@
 Versions follow [Semantic Versioning](https://semver.org). Each one has a
 [GitHub release](https://github.com/chrismoussounda/status-pulse/releases).
 
-## Unreleased
+## 1.1.0 (2026-11-29)
 
 - Self-hosting on one server: `deploy/compose.yaml` with Caddy, Postgres 18 and nightly backups, and a scheduler inside the app that checks due monitors every minute. See docs/self-host.md.
 - `GET /api/healthz` for an outside monitor: 200 with the version when the database answers.
