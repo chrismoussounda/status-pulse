@@ -1,6 +1,9 @@
 "use client";
 
+import { useRef } from "react";
+
 import { DESKTOP_QUERY, useMediaQuery } from "@/lib/use-media-query";
+import { PortalContainerProvider } from "@/components/portal-container";
 import {
   Dialog,
   DialogContent,
@@ -37,6 +40,7 @@ export function ResponsiveDialog({
   footer,
 }: ResponsiveDialogProps) {
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
+  const sheetRef = useRef<HTMLDivElement>(null);
 
   if (isDesktop) {
     return (
@@ -55,12 +59,16 @@ export function ResponsiveDialog({
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent>
+      <DrawerContent ref={sheetRef}>
         <DrawerHeader>
           <DrawerTitle>{title}</DrawerTitle>
           {description ? <DrawerDescription>{description}</DrawerDescription> : null}
         </DrawerHeader>
-        {children ? <div className="min-h-0 overflow-y-auto px-4 pb-4">{children}</div> : null}
+        {children ? (
+          <PortalContainerProvider value={sheetRef}>
+            <div className="min-h-0 overflow-y-auto px-4 pb-4">{children}</div>
+          </PortalContainerProvider>
+        ) : null}
         {footer ? <DrawerFooter>{footer}</DrawerFooter> : null}
       </DrawerContent>
     </Drawer>
