@@ -7,6 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { COMMIT, VERSION } from "@/lib/version";
 
 export default async function Home() {
   const t = await getTranslations("landing");
@@ -60,6 +61,16 @@ export default async function Home() {
           ))}
         </div>
       </main>
+
+      <footer className="mx-auto w-full max-w-6xl px-4 py-6 text-xs text-muted-foreground sm:px-6 lg:px-8 3xl:max-w-[1600px] 3xl:px-12">
+        <a
+          href={`https://github.com/chrismoussounda/status-pulse/releases/tag/v${VERSION}`}
+          className="underline-offset-4 hover:underline"
+        >
+          StatusPulse v{VERSION}
+          {COMMIT && ` · ${COMMIT}`}
+        </a>
+      </footer>
     </div>
   );
 }
