@@ -6,7 +6,7 @@ own Postgres. `deploy/compose.yaml` runs:
 
 | Service    | What it does                                                                                                                |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `caddy`    | HTTPS for `DOMAIN` (Let's Encrypt), in front of the app                                                                     |
+| `caddy`    | Optional (`COMPOSE_PROFILES=caddy`): HTTPS for `DOMAIN` (Let's Encrypt), for a server without a reverse proxy yet           |
 | `app`      | The standalone Next.js server, with `RUN_SCHEDULER=true`: checks due monitors every minute and prunes old checks once a day |
 | `postgres` | Postgres 18, reachable only by the other services                                                                           |
 | `migrate`  | Applies pending Prisma migrations, then exits; the app waits for it                                                         |
@@ -31,6 +31,21 @@ Any Linux machine with Docker and the Compose plugin. An Always Free Oracle A1 (
 
 - **Never publish Postgres:** the compose file has no port for it, keep it that way.
 
+- **Reverse proxy:** the app joins the Docker network `PROXY_NETWORK` (`web` by default) as
+  `status-pulse:3000`, so a proxy already on that network can serve it. With Caddy, add to its
+  Caddyfile and reload it (`docker exec caddy caddy reload --config /etc/caddy/Caddyfile`):
+
+  ```caddyfile
+  status.chrismoussounda.com {
+  	encode zstd gzip
+  	reverse_proxy status-pulse:3000
+  }
+  ```
+
+  A server without a proxy uses the bundled Caddy instead: create the network once
+  (`docker network create web`) and set `COMPOSE_PROFILES=caddy` in `.env`. It takes ports 80
+  and 443.
+
 ## 2. Configure and start
 
 The release workflow expects the repository in `~/status-pulse`, for a user in the `docker` group.
@@ -44,7 +59,7 @@ docker compose ps      # app "healthy", migrate "exited (0)"
 
 To run unreleased code instead, build the image here: `docker compose up -d --build`.
 
-Until the DNS points here, Caddy can't get a certificate; check the app from the server with
+Until the DNS points here, the proxy can't get a certificate; check the app from the server with
 `docker compose exec app node -e "fetch('http://127.0.0.1:3000/api/healthz').then(r=>r.text()).then(console.log)"`.
 
 ## 3. Move the data from Neon
