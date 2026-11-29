@@ -118,7 +118,14 @@
     "latency": "Temps de réponse (20 dernières vérifications)",
     "dailyUptime": "Disponibilité quotidienne (90 jours)",
     "created": "Sonde créée.",
-    "saved": "Modifications enregistrées."
+    "saved": "Modifications enregistrées.",
+    "viewAll": "Tout voir ({count})",
+    "allChecks": "Toutes les vérifications",
+    "allIncidents": "Tous les incidents",
+    "backToMonitor": "Retour à la sonde",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "pageOf": "Page {page} sur {total}"
   },
   "statusPage": {
     "notFoundTitle": "Page de statut introuvable",

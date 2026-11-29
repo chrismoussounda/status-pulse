@@ -7,14 +7,47 @@ import { prisma } from "@/lib/prisma";
 import { getDailyBars, getUptimeWindows } from "@/lib/uptime-stats";
 import { toDisplayStatus } from "@/lib/display-status";
 import { getLatencySeries } from "@/lib/latency";
-import { formatTimestamp } from "@/lib/format-timestamp";
 import { Link } from "@/i18n/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MonitorStatusBadge } from "@/components/monitor-status-badge";
+import { CheckList, IncidentList } from "@/components/monitor-history";
 import { UptimeBars } from "@/components/uptime-bars";
 import { MonitorDeleteButton } from "@/components/monitor-delete-button";
 import { LatencySparkline } from "@/components/latency-sparkline";
+
+const RECENT_COUNT = 5;
+
+function HistorySection({
+  title,
+  viewAllHref,
+  viewAllLabel,
+  hasMore,
+  children,
+}: {
+  title: string;
+  viewAllHref: string;
+  viewAllLabel: string;
+  hasMore: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-heading text-lg font-medium">{title}</h2>
+        {hasMore ? (
+          <Link
+            href={viewAllHref}
+            className="text-sm text-muted-foreground hover:text-foreground hover:underline"
+          >
+            {viewAllLabel}
+          </Link>
+        ) : null}
+      </div>
+      {children}
+    </section>
+  );
+}
 
 export default async function MonitorDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -28,8 +61,10 @@ export default async function MonitorDetailPage({ params }: { params: Promise<{ 
   const monitor = await prisma.monitor.findFirst({
     where: { id, userId },
     include: {
+      // 20 for the latency chart; the list shows the first 5.
       checks: { orderBy: { checkedAt: "desc" }, take: 20 },
-      incidents: { orderBy: { startedAt: "desc" }, take: 10 },
+      incidents: { orderBy: { startedAt: "desc" }, take: RECENT_COUNT },
+      _count: { select: { checks: true, incidents: true } },
     },
   });
   if (!monitor) notFound();
@@ -145,52 +180,31 @@ export default async function MonitorDetailPage({ params }: { params: Promise<{ 
         </Card>
       ) : null}
 
-      <section className="flex flex-col gap-3">
-        <h2 className="font-heading text-lg font-medium">{t("recentChecks")}</h2>
+      <HistorySection
+        title={t("recentChecks")}
+        viewAllHref={`/dashboard/monitors/${monitor.id}/checks`}
+        viewAllLabel={t("viewAll", { count: monitor._count.checks })}
+        hasMore={monitor._count.checks > RECENT_COUNT}
+      >
         {monitor.checks.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("noChecks")}</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-xl border border-border">
-            {monitor.checks.slice(0, 20).map((check) => (
-              <li
-                key={check.id}
-                className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm"
-              >
-                <span className="text-muted-foreground">
-                  {formatTimestamp(check.checkedAt, locale)}
-                </span>
-                <span className="flex items-center gap-3">
-                  {check.latencyMs != null ? (
-                    <span className="text-muted-foreground">{check.latencyMs}ms</span>
-                  ) : null}
-                  <MonitorStatusBadge status={check.status === "UP" ? "up" : "down"} />
-                </span>
-              </li>
-            ))}
-          </ul>
+          <CheckList checks={monitor.checks.slice(0, RECENT_COUNT)} locale={locale} />
         )}
-      </section>
+      </HistorySection>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="font-heading text-lg font-medium">{t("incidentHistory")}</h2>
+      <HistorySection
+        title={t("incidentHistory")}
+        viewAllHref={`/dashboard/monitors/${monitor.id}/incidents`}
+        viewAllLabel={t("viewAll", { count: monitor._count.incidents })}
+        hasMore={monitor._count.incidents > RECENT_COUNT}
+      >
         {monitor.incidents.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("noIncidents")}</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-xl border border-border">
-            {monitor.incidents.map((incident) => (
-              <li key={incident.id} className="flex flex-col gap-1 px-4 py-2.5 text-sm">
-                <span className="font-medium">
-                  {formatTimestamp(incident.startedAt, locale)}
-                  {incident.resolvedAt ? ` – ${formatTimestamp(incident.resolvedAt, locale)}` : ""}
-                </span>
-                {incident.cause ? (
-                  <span className="text-muted-foreground">{incident.cause}</span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
+          <IncidentList incidents={monitor.incidents} locale={locale} />
         )}
-      </section>
+      </HistorySection>
     </div>
   );
 }

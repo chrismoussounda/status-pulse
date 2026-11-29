@@ -118,7 +118,14 @@
     "latency": "Response time (last 20 checks)",
     "dailyUptime": "Daily uptime (90 days)",
     "created": "Monitor created.",
-    "saved": "Changes saved."
+    "saved": "Changes saved.",
+    "viewAll": "View all ({count})",
+    "allChecks": "All checks",
+    "allIncidents": "All incidents",
+    "backToMonitor": "Back to the monitor",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {total}"
   },
   "statusPage": {
     "notFoundTitle": "Status page not found",
