@@ -1,20 +1,9 @@
+import type { Check, Incident } from "@/app/generated/prisma/client";
 import { formatTimestamp } from "@/lib/format-timestamp";
 import { MonitorStatusBadge } from "@/components/monitor-status-badge";
 
-type CheckItem = {
-  id: string;
-  checkedAt: Date;
-  status: string;
-  latencyMs: number | null;
-  error?: string | null;
-};
-
-type IncidentItem = {
-  id: string;
-  startedAt: Date;
-  resolvedAt: Date | null;
-  cause: string | null;
-};
+type CheckItem = Pick<Check, "id" | "checkedAt" | "status" | "latencyMs" | "error">;
+type IncidentItem = Pick<Incident, "id" | "startedAt" | "resolvedAt" | "cause">;
 
 const LIST = "flex flex-col divide-y divide-border overflow-hidden rounded-xl border border-border";
 
