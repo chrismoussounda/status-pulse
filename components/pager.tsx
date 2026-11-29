@@ -12,34 +12,36 @@ type PagerProps = {
 
 export function Pager({ basePath, page, pageCount, labels }: PagerProps) {
   if (pageCount <= 1) return null;
-  const link = (target: number) => (target === 1 ? basePath : `${basePath}?page=${target}`);
-  const disabled = "pointer-events-none opacity-50";
+  const href = (target: number) => (target === 1 ? basePath : `${basePath}?page=${target}`);
 
   return (
     <nav className="flex items-center justify-between gap-3 text-sm">
-      <Link
-        href={link(page - 1)}
-        aria-disabled={page <= 1}
-        className={buttonVariants({
-          variant: "outline",
-          className: page <= 1 ? disabled : undefined,
-        })}
-      >
+      <PagerLink href={page > 1 ? href(page - 1) : null}>
         <ChevronLeftIcon className="size-4" />
         {labels.previous}
-      </Link>
+      </PagerLink>
       <span className="text-muted-foreground">{labels.page}</span>
-      <Link
-        href={link(page + 1)}
-        aria-disabled={page >= pageCount}
-        className={buttonVariants({
-          variant: "outline",
-          className: page >= pageCount ? disabled : undefined,
-        })}
-      >
+      <PagerLink href={page < pageCount ? href(page + 1) : null}>
         {labels.next}
         <ChevronRightIcon className="size-4" />
-      </Link>
+      </PagerLink>
     </nav>
+  );
+}
+
+// Without a target it renders as plain text, so it can't be focused or clicked.
+function PagerLink({ href, children }: { href: string | null; children: React.ReactNode }) {
+  const className = buttonVariants({ variant: "outline" });
+  if (!href) {
+    return (
+      <span aria-disabled="true" className={`${className} opacity-50`}>
+        {children}
+      </span>
+    );
+  }
+  return (
+    <Link href={href} className={className}>
+      {children}
+    </Link>
   );
 }
