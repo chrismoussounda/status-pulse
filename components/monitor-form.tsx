@@ -76,7 +76,14 @@ export function MonitorForm({ defaultValues, onSubmitAction, mode, onSuccess }: 
   function onSubmit(values: MonitorFormValues) {
     setFormError(null);
     startTransition(async () => {
-      const result = await onSubmitAction(values);
+      let result: MonitorActionResult;
+      try {
+        result = await onSubmitAction(values);
+      } catch {
+        // E.g. the monitor was deleted in another tab, or the network failed.
+        setFormError(t("saveFailed"));
+        return;
+      }
       if ("error" in result) {
         setFormError(result.error);
         return;

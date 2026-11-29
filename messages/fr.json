@@ -133,7 +133,9 @@
     "actions": "Actions de la sonde",
     "editTitle": "Modifier la sonde",
     "deleteFailed": "Impossible de supprimer la sonde. Réessayez.",
-    "ongoing": "En cours"
+    "ongoing": "En cours",
+    "saveFailed": "Impossible d'enregistrer la sonde. Rechargez la page et réessayez.",
+    "monitorGone": "Cette sonde n'existe plus. Elle a peut-être été supprimée dans un autre onglet."
   },
   "statusPage": {
     "notFoundTitle": "Page de statut introuvable",

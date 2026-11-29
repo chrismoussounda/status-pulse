@@ -38,10 +38,12 @@ export async function updateMonitor(
   const [userId, parsed] = await Promise.all([requireUserId(), parseMonitorValues(values)]);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid" };
 
-  const existing = await prisma.monitor.findFirst({ where: { id, userId } });
-  if (!existing) notFound();
-
-  await prisma.monitor.update({ where: { id }, data: parsed.data });
+  // An error, not notFound(): the form shows it instead of the page turning into a 404.
+  const { count } = await prisma.monitor.updateMany({ where: { id, userId }, data: parsed.data });
+  if (count === 0) {
+    const t = await getTranslations("monitorForm");
+    return { error: t("monitorGone") };
+  }
   revalidatePath("/dashboard");
   revalidatePath(`/dashboard/monitors/${id}`);
   return { id };
