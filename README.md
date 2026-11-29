@@ -3,7 +3,7 @@
 [![CI](https://github.com/chrismoussounda/status-pulse/actions/workflows/ci.yml/badge.svg)](https://github.com/chrismoussounda/status-pulse/actions/workflows/ci.yml)
 
 Uptime monitoring with public status pages. Add the URLs you care about;
-StatusPulse checks them every few minutes, opens an incident and emails you
+StatusPulse checks them as often as every minute, opens an incident and emails you
 when one goes down, and publishes a shareable status page in French or
 English.
 
@@ -28,20 +28,20 @@ English.
 
 Next.js 16 (App Router) · TypeScript · Postgres + Prisma · NextAuth v5 ·
 Tailwind v4 + shadcn/ui · next-intl · Resend · Vitest · GitHub Actions ·
-Vercel + Neon
+Docker Compose + Caddy
 
 ```mermaid
 flowchart LR
-    Cron["cron-job.org<br/>every 5 min"] -->|"POST + CRON_SECRET"| API["/api/cron/run-checks"]
-    API -->|HTTP checks| Targets["Monitored URLs"]
-    API --> DB[("Postgres")]
-    API -.->|incident opened / resolved| Resend["Email"]
-    Browser["Dashboard · Status page"] --> App["Next.js app"] --> DB
+    Browser["Dashboard · Status page"] --> Caddy["Caddy (HTTPS)"] --> App["Next.js app"]
+    App -->|"scheduler, every minute"| Targets["Monitored URLs"]
+    App --> DB[("Postgres 18")]
+    App -.->|incident opened / resolved| Resend["Email"]
+    DB -.->|nightly pg_dump| Backups["Backups"]
 ```
 
-There's no always-on server: an external cron service is the scheduler,
-calling a stateless route on Vercel. The reasoning behind this and other trade-offs is
-in [docs/decisions.md](docs/decisions.md).
+It runs on one small server: the app checks due monitors itself every minute, next to its
+own Postgres. The reasoning behind this and other trade-offs is in
+[docs/decisions.md](docs/decisions.md).
 
 ## Run it locally
 
@@ -59,7 +59,8 @@ pnpm run dev
 Open http://localhost:3000. The demo account is `demo@statuspulse.dev` /
 `demo-password-123`, and its public page is `/en/status/demo`.
 
-Nothing schedules checks in dev; trigger a run by hand:
+Checks don't run on their own in dev unless you start it with `RUN_SCHEDULER=true pnpm run dev`.
+To trigger one run by hand:
 
 ```bash
 curl -X POST http://localhost:3000/api/cron/run-checks -H "Authorization: Bearer $CRON_SECRET"
@@ -78,24 +79,9 @@ fresh Postgres on every pull request.
 
 ## Deploy
 
-**On one server (recommended):** `deploy/compose.yaml` runs the app with its own
-scheduler (checks every minute), Postgres 18, HTTPS through Caddy and nightly
-backups. See [docs/self-host.md](docs/self-host.md).
-
-**On Vercel + Neon:**
-
-1. **Neon:** create a database. Put the pooled connection string in
-   `DATABASE_URL` and the direct one in `DIRECT_URL`.
-2. **Vercel:** import the repo and set the variables from `.env.example`
-   (`NEXTAUTH_URL` is your deployed URL). Migrations run automatically during
-   the build.
-3. **Scheduler:** create a job on [cron-job.org](https://cron-job.org) (or
-   any cron service) that sends `POST <your URL>/api/cron/run-checks` every 5
-   minutes with the header `Authorization: Bearer <CRON_SECRET>`.
-
-To trigger a run by hand from GitHub, add `CRON_SECRET` as an Actions secret
-and your deployed URL as an Actions variable named `APP_URL`, then start the
-`Run checks` workflow.
+`deploy/compose.yaml` runs the app with its own scheduler, Postgres 18 and nightly backups,
+behind an existing reverse proxy or the bundled Caddy. Each version tag builds an arm64 image
+and deploys it over SSH. See [docs/self-host.md](docs/self-host.md).
 
 ## License
 

@@ -1,8 +1,7 @@
 # Self-hosting StatusPulse
 
-On Vercel, an outside cron wakes the app every 5 minutes, and that keeps a serverless database
-awake all day. On one small server, the app runs its own checks every minute instead, next to its
-own Postgres. `deploy/compose.yaml` runs:
+StatusPulse runs on one small server: the app checks due monitors itself every minute, next to
+its own Postgres. `deploy/compose.yaml` runs:
 
 | Service    | What it does                                                                                                                |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -62,28 +61,25 @@ To run unreleased code instead, build the image here: `docker compose up -d --bu
 Until the DNS points here, the proxy can't get a certificate; check the app from the server with
 `docker compose exec app node -e "fetch('http://127.0.0.1:3000/api/healthz').then(r=>r.text()).then(console.log)"`.
 
-## 3. Move the data from Neon
+## 3. Bring existing data (optional)
 
-Stop the outside cron first (cron-job.org), so no check lands in Neon after the dump. Then, with
-Neon's **unpooled** connection string (`DATABASE_URL_UNPOOLED` in Vercel):
+From any other Postgres, stop the old deployment first so nothing writes after the dump:
 
 ```sh
 docker compose stop app
-docker run --rm postgres:18 pg_dump "<neon unpooled url>" -Fc --no-owner --no-acl > neon.dump
-docker compose exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner' < neon.dump
+docker run --rm postgres:18 pg_dump "<old database url>" -Fc --no-owner --no-acl > old.dump
+docker compose exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner' < old.dump
 docker compose start app
 ```
 
-The dump carries Prisma's migration history, so `migrate` finds nothing left to apply. Copying
-`NEXTAUTH_SECRET` from Vercel keeps people signed in; a new one only signs them out.
+The dump carries Prisma's migration history, so `migrate` finds nothing left to apply.
 
-## 4. Switch over
+## 4. Go live
 
 1. In the DNS, point `DOMAIN` at the server: an `A` record to its IP, DNS only (no proxy).
-2. Once it answers with a valid certificate, remove the domain from the Vercel project, then
-   delete or pause that project and the cron-job.org job.
-3. Add an outside check on `https://<DOMAIN>/api/healthz` (cron-job.org can alert on failures).
-4. Delete the Neon project once a few days of backups exist here.
+2. Add the site to the reverse proxy (see above) and check `https://<DOMAIN>/api/healthz`.
+3. Add an outside check on that URL (cron-job.org can alert on failures): StatusPulse can't warn
+   you that StatusPulse is down.
 
 ## Backups
 

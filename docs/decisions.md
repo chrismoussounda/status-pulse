@@ -19,9 +19,10 @@ hours a day for a database idle between checks, too much for a free plan. On one
 server (`deploy/compose.yaml`), the app runs `lib/scheduler.ts` every minute
 from `instrumentation.ts` when `RUN_SCHEDULER=true`, next to its own Postgres,
 so a 1-minute monitor is really checked every minute and no outside cron is
-needed. The cron route stays for Vercel deployments.
+needed. Production moved there in 1.1.0; `/api/cron/run-checks` stays for setups
+that set `RUN_SCHEDULER=false`.
 
-**No job queue.** A stateless route hit by cron is enough at this scale. A
+**No job queue.** One in-process loop is enough at this scale. A
 queue (BullMQ/Redis) would be more infrastructure with no current benefit.
 
 **Staying inside the serverless time budget.** `lib/check-runner.ts` runs
@@ -74,13 +75,16 @@ on `Check.checkedAt` keeps that delete cheap.
 written by the check runner (their only writer), so the dashboard and status
 page read a column instead of a "latest check per monitor" query.
 
-**Migrations run during the build.** Vercel has no release-phase hook, so
-`prisma migrate deploy` is part of `pnpm run build`. It's idempotent.
+**Migrations run before the app starts.** In `deploy/compose.yaml`, a one-shot
+`migrate` service runs `prisma migrate deploy` and the app only starts if it
+succeeded. (On Vercel, which has no release phase, `pnpm run build` migrated
+instead; the script still does.)
 
-**Pooled and direct connection strings.** Serverless functions can exhaust
-Neon's connection cap, so the app uses the pooled URL (`DATABASE_URL`) and
-migrations use the direct one (`DIRECT_URL`), since `prisma migrate` can't run
-through a pooler.
+**Pooled and direct connection strings.** On serverless hosting (Vercel + Neon
+until 1.1.0), functions could exhaust the database's connection cap, so the app
+used a pooled URL (`DATABASE_URL`) and migrations the direct one (`DIRECT_URL`),
+since `prisma migrate` can't run through a pooler. On one server both point at
+the same Postgres; the two variables stay for hosts with a pooler.
 
 ## Auth and tenancy
 
