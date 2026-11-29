@@ -20,6 +20,9 @@ import { MonitorDeleteDialog } from "@/components/monitor-delete-dialog";
 import { ResponsiveDialog } from "@/components/responsive-dialog";
 import { updateMonitor } from "@/app/[locale]/dashboard/monitors/actions";
 
+// Vaul's close animation (TRANSITIONS.DURATION in vaul).
+const SHEET_CLOSE_MS = 500;
+
 type MonitorActionsProps = {
   id: string;
   name: string;
@@ -42,10 +45,18 @@ export function MonitorActions({ id, name, values }: MonitorActionsProps) {
     }
     setMenuOpen(next);
   }
-  function open(target: "edit" | "delete") {
-    setMenuOpen(false);
-    setSheetOpen(false);
+  function show(target: "edit" | "delete") {
     (target === "edit" ? setEditOpen : setDeleteOpen)(true);
+  }
+  function open(target: "edit" | "delete") {
+    if (sheetOpen) {
+      // Open the next sheet once this one has finished closing, so two Vaul sheets never overlap.
+      setSheetOpen(false);
+      setTimeout(() => show(target), SHEET_CLOSE_MS);
+      return;
+    }
+    setMenuOpen(false);
+    show(target);
   }
 
   return (
