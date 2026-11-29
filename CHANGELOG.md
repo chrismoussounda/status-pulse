@@ -10,7 +10,7 @@ Versions follow [Semantic Versioning](https://semver.org). Each one has a
 - Each version tag publishes an arm64 image on ghcr.io and deploys it to the server over SSH, migrations first, then waits for the new version on `/api/healthz`.
 - Dashboard: create and edit monitors in a modal, or a bottom sheet on phones; edit and delete sit in one "⋯" menu; deleting asks in a dialog instead of the browser prompt.
 - The dashboard reloads its data every 30 seconds while the tab is open, and shows loading screens between pages.
-- A monitor page shows its last 5 checks and incidents, with "View all" pages of 50 per page.
+- A monitor page shows its last 5 checks and incidents, with "View all" pages of 50 per page; open incidents are marked "Ongoing".
 - Long monitor URLs no longer widen the dashboard table.
 
 ## 1.0.0 (2026-11-29)
