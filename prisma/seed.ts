@@ -35,7 +35,7 @@ function buildHistory(seed: MonitorSeed, now: Date) {
     return {
       status: isDown ? ("DOWN" as const) : ("UP" as const),
       statusCode: isDown ? 503 : 200,
-      latencyMs: isDown ? 0 : 80 + Math.round(Math.random() * 150),
+      latencyMs: isDown ? null : 80 + Math.round(Math.random() * 150),
       error: isDown ? "Service unavailable" : null,
       checkedAt,
     };
