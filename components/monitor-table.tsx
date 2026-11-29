@@ -40,7 +40,7 @@ export function MonitorTable({ monitors }: { monitors: MonitorRow[] }) {
             <TableHead>{t("status")}</TableHead>
             <TableHead className="hidden sm:table-cell">{t("uptime")}</TableHead>
             <TableHead className="hidden md:table-cell">{t("public")}</TableHead>
-            <TableHead className="text-right">{t("active")}</TableHead>
+            <TableHead className="pr-4 text-right">{t("active")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -66,9 +66,10 @@ function MonitorRowItem({ monitor }: { monitor: MonitorRow }) {
 
   return (
     <TableRow>
-      <TableCell>
+      {/* max-w-0 + w-full lets the cell take the free space and truncate instead of widening the table. */}
+      <TableCell className="w-full max-w-0">
         <Link href={`/dashboard/monitors/${monitor.id}`} className="flex flex-col gap-0.5">
-          <span className="font-medium">{monitor.name}</span>
+          <span className="truncate font-medium">{monitor.name}</span>
           <span className="truncate text-xs text-muted-foreground">{monitor.url}</span>
         </Link>
       </TableCell>
@@ -83,7 +84,8 @@ function MonitorRowItem({ monitor }: { monitor: MonitorRow }) {
           {monitor.isPublic ? t("public") : t("private")}
         </Badge>
       </TableCell>
-      <TableCell className="text-right">
+      {/* The switch's touch area reaches 12px past it; 16px of padding keeps it inside. */}
+      <TableCell className="pr-4 text-right">
         <Switch
           checked={monitor.isActive}
           disabled={isPending}

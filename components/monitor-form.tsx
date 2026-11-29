@@ -5,6 +5,7 @@ import { useRouter } from "@/i18n/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 
 import {
   buildMonitorFormSchema,
@@ -30,11 +31,13 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import type { MonitorActionResult } from "@/app/[locale]/dashboard/monitors/actions";
 
 type MonitorFormProps = {
   defaultValues?: Partial<MonitorFormValues>;
-  onSubmitAction: (values: MonitorFormValues) => Promise<{ error: string } | undefined>;
+  onSubmitAction: (values: MonitorFormValues) => Promise<MonitorActionResult>;
   mode: "create" | "edit";
+  onSuccess: (id: string) => void;
 };
 
 const DEFAULT_VALUES: MonitorFormValues = {
@@ -47,7 +50,7 @@ const DEFAULT_VALUES: MonitorFormValues = {
   isPublic: true,
 };
 
-export function MonitorForm({ defaultValues, onSubmitAction, mode }: MonitorFormProps) {
+export function MonitorForm({ defaultValues, onSubmitAction, mode, onSuccess }: MonitorFormProps) {
   const t = useTranslations("monitorForm");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -73,11 +76,20 @@ export function MonitorForm({ defaultValues, onSubmitAction, mode }: MonitorForm
   function onSubmit(values: MonitorFormValues) {
     setFormError(null);
     startTransition(async () => {
-      const result = await onSubmitAction(values);
-      if (result?.error) {
+      let result: MonitorActionResult;
+      try {
+        result = await onSubmitAction(values);
+      } catch {
+        // E.g. the monitor was deleted in another tab, or the network failed.
+        setFormError(t("saveFailed"));
+        return;
+      }
+      if ("error" in result) {
         setFormError(result.error);
         return;
       }
+      toast.success(mode === "create" ? t("created") : t("saved"));
+      onSuccess(result.id);
       router.refresh();
     });
   }
@@ -218,7 +230,7 @@ export function MonitorForm({ defaultValues, onSubmitAction, mode }: MonitorForm
         </div>
 
         {formError ? <p className="text-sm text-destructive">{formError}</p> : null}
-        <Button type="submit" disabled={isPending} className="self-start">
+        <Button type="submit" disabled={isPending} className="w-full sm:w-auto sm:self-start">
           {isPending ? t("saving") : mode === "create" ? t("createSubmit") : t("editSubmit")}
         </Button>
       </form>
