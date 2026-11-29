@@ -78,6 +78,12 @@ fresh Postgres on every pull request.
 
 ## Deploy
 
+**On one server (recommended):** `deploy/compose.yaml` runs the app with its own
+scheduler (checks every minute), Postgres 18, HTTPS through Caddy and nightly
+backups. See [docs/self-host.md](docs/self-host.md).
+
+**On Vercel + Neon:**
+
 1. **Neon:** create a database. Put the pooled connection string in
    `DATABASE_URL` and the direct one in `DIRECT_URL`.
 2. **Vercel:** import the repo and set the variables from `.env.example`
