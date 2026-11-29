@@ -13,7 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MonitorStatusBadge } from "@/components/monitor-status-badge";
 import { CheckList, IncidentList } from "@/components/monitor-history";
 import { UptimeBars } from "@/components/uptime-bars";
-import { MonitorDeleteButton } from "@/components/monitor-delete-button";
+import { MonitorActions } from "@/components/monitor-actions";
 import { LatencySparkline } from "@/components/latency-sparkline";
 
 const RECENT_COUNT = 5;
@@ -102,15 +102,19 @@ export default async function MonitorDetailPage({ params }: { params: Promise<{ 
             <p className="text-sm break-all text-muted-foreground">{monitor.url}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <Link
-            href={`/dashboard/monitors/${monitor.id}/edit`}
-            className={buttonVariants({ variant: "outline" })}
-          >
-            {t("edit")}
-          </Link>
-          <MonitorDeleteButton id={monitor.id} name={monitor.name} />
-        </div>
+        <MonitorActions
+          id={monitor.id}
+          name={monitor.name}
+          values={{
+            name: monitor.name,
+            url: monitor.url,
+            method: monitor.method,
+            expectedStatus: monitor.expectedStatus,
+            intervalSeconds: monitor.intervalSeconds,
+            isActive: monitor.isActive,
+            isPublic: monitor.isPublic,
+          }}
+        />
       </div>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">

@@ -129,7 +129,9 @@
     "deleteTitle": "Supprimer {name} ?",
     "deleting": "Suppression…",
     "deleted": "Sonde {name} supprimée.",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "actions": "Actions de la sonde",
+    "editTitle": "Modifier la sonde"
   },
   "statusPage": {
     "notFoundTitle": "Page de statut introuvable",

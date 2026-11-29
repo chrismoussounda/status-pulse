@@ -129,7 +129,9 @@
     "deleteTitle": "Delete {name}?",
     "deleting": "Deleting…",
     "deleted": "{name} deleted.",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "actions": "Monitor actions",
+    "editTitle": "Edit monitor"
   },
   "statusPage": {
     "notFoundTitle": "Status page not found",
