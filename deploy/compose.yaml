@@ -44,7 +44,7 @@ services:
       DATABASE_URL: *database-url
       NEXTAUTH_URL: https://${DOMAIN:?set DOMAIN in .env}
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?set NEXTAUTH_SECRET in .env}
-      # Caddy sits in front and sets the forwarded host.
+      # A reverse proxy sits in front and sets the forwarded host.
       AUTH_TRUST_HOST: ${AUTH_TRUST_HOST:-true}
       RUN_SCHEDULER: ${RUN_SCHEDULER:-true}
       CRON_SECRET: ${CRON_SECRET:-}
@@ -54,6 +54,11 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+    networks:
+      default:
+      proxy:
+        # The proxy reaches the app as status-pulse:3000.
+        aliases: [status-pulse]
     healthcheck:
       test:
         [
@@ -66,7 +71,9 @@ services:
       timeout: 5s
       retries: 3
 
+  # Only for a server without a reverse proxy yet: COMPOSE_PROFILES=caddy in .env.
   caddy:
+    profiles: [caddy]
     image: ${CADDY_IMAGE:-caddy:2}
     restart: unless-stopped
     ports:
@@ -79,6 +86,7 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
+    networks: [proxy]
     depends_on:
       - app
 
@@ -111,3 +119,10 @@ volumes:
   postgres-data:
   caddy-data:
   caddy-config:
+
+networks:
+  # Shared with the reverse proxy (an existing Caddy, or the one above). Create it once:
+  # docker network create web
+  proxy:
+    name: ${PROXY_NETWORK:-web}
+    external: true
