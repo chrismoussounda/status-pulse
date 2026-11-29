@@ -2,11 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { notFound } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { redirect } from "@/i18n/navigation";
 import { buildMonitorFormSchema, type MonitorFormValues } from "@/lib/validation/monitor";
 
 async function requireUserId(): Promise<string> {
@@ -21,30 +20,22 @@ async function parseMonitorValues(values: MonitorFormValues) {
   return schema.safeParse(values);
 }
 
-export async function createMonitor(
-  values: MonitorFormValues,
-): Promise<{ error: string } | undefined> {
-  const [userId, locale, parsed] = await Promise.all([
-    requireUserId(),
-    getLocale(),
-    parseMonitorValues(values),
-  ]);
+export type MonitorActionResult = { error: string } | { id: string };
+
+export async function createMonitor(values: MonitorFormValues): Promise<MonitorActionResult> {
+  const [userId, parsed] = await Promise.all([requireUserId(), parseMonitorValues(values)]);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid" };
 
-  await prisma.monitor.create({ data: { ...parsed.data, userId } });
+  const monitor = await prisma.monitor.create({ data: { ...parsed.data, userId } });
   revalidatePath("/dashboard");
-  redirect({ href: "/dashboard", locale });
+  return { id: monitor.id };
 }
 
 export async function updateMonitor(
   id: string,
   values: MonitorFormValues,
-): Promise<{ error: string } | undefined> {
-  const [userId, locale, parsed] = await Promise.all([
-    requireUserId(),
-    getLocale(),
-    parseMonitorValues(values),
-  ]);
+): Promise<MonitorActionResult> {
+  const [userId, parsed] = await Promise.all([requireUserId(), parseMonitorValues(values)]);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid" };
 
   const existing = await prisma.monitor.findFirst({ where: { id, userId } });
@@ -53,17 +44,16 @@ export async function updateMonitor(
   await prisma.monitor.update({ where: { id }, data: parsed.data });
   revalidatePath("/dashboard");
   revalidatePath(`/dashboard/monitors/${id}`);
-  redirect({ href: `/dashboard/monitors/${id}`, locale });
+  return { id };
 }
 
 export async function deleteMonitor(id: string): Promise<void> {
-  const [userId, locale] = await Promise.all([requireUserId(), getLocale()]);
+  const userId = await requireUserId();
   const existing = await prisma.monitor.findFirst({ where: { id, userId } });
   if (!existing) notFound();
 
   await prisma.monitor.delete({ where: { id } });
   revalidatePath("/dashboard");
-  redirect({ href: "/dashboard", locale });
 }
 
 export async function toggleMonitorActive(

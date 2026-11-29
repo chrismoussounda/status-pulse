@@ -116,7 +116,9 @@
     "uptime30d": "Disponibilité (30 j)",
     "noData": "Aucune donnée",
     "latency": "Temps de réponse (20 dernières vérifications)",
-    "dailyUptime": "Disponibilité quotidienne (90 jours)"
+    "dailyUptime": "Disponibilité quotidienne (90 jours)",
+    "created": "Sonde créée.",
+    "saved": "Modifications enregistrées."
   },
   "statusPage": {
     "notFoundTitle": "Page de statut introuvable",

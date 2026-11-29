@@ -116,7 +116,9 @@
     "uptime30d": "Uptime (30d)",
     "noData": "No data yet",
     "latency": "Response time (last 20 checks)",
-    "dailyUptime": "Daily uptime (90 days)"
+    "dailyUptime": "Daily uptime (90 days)",
+    "created": "Monitor created.",
+    "saved": "Changes saved."
   },
   "statusPage": {
     "notFoundTitle": "Status page not found",
