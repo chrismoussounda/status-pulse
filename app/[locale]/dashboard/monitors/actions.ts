@@ -47,13 +47,12 @@ export async function updateMonitor(
   return { id };
 }
 
+// No revalidatePath here: it would re-render the deleted monitor's page as a 404
+// before the client navigates. The dashboard is dynamic, so it loads fresh anyway.
 export async function deleteMonitor(id: string): Promise<void> {
   const userId = await requireUserId();
-  const existing = await prisma.monitor.findFirst({ where: { id, userId } });
-  if (!existing) notFound();
-
-  await prisma.monitor.delete({ where: { id } });
-  revalidatePath("/dashboard");
+  // A monitor that is already gone (deleted in another tab) counts as deleted.
+  await prisma.monitor.deleteMany({ where: { id, userId } });
 }
 
 export async function toggleMonitorActive(
